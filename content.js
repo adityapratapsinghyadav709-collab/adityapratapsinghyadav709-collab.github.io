@@ -15,7 +15,7 @@ window.SITE = {
   orbitCaption: "The real orbit of asteroid 7889, seen from above. I helped measure it.",
 
   photo: "photos/aditya.jpg",
-  photoDescription: "Aditya smiling in the sun, in front of a pale blue wall",
+  photoDescription: "Aditya Yadav smiling in the sun, in front of a pale blue wall",
 
   about: [
     "My science career began with a loss. In seventh grade I took a water filter made of sand and gravel to a science fair, and the next booth had a robot. A working one. I avoided the science fair notice for years, until India landed Chandrayaan-3 on the Moon and I ran out of excuses.",

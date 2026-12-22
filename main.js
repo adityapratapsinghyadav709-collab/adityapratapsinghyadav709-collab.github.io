@@ -73,10 +73,9 @@
 
   (site.about || []).map(clean).filter(Boolean).forEach((t) => $("about-text").append(el("p", "", t)));
   if (clean(site.photo)) {
-    const img = el("img");
-    img.src = clean(site.photo);
+    const img = portrait.querySelector("img");
+    if (img.getAttribute("src") !== clean(site.photo)) img.src = clean(site.photo);
     img.alt = clean(site.photoDescription) || "Portrait of " + name;
-    portrait.prepend(img);
   } else portrait.hidden = true;
 
   const row = (i) => {
