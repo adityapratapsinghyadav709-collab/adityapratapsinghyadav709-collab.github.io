@@ -29,6 +29,24 @@
     } catch (e) { return ""; }
   }
 
+  function titleWithLink(item) {
+    const h3 = el("h3"), url = safeUrl(item.link);
+    const target = url ? h3.appendChild(el("a")) : h3;
+    if (url) target.href = url;
+    target.textContent = clean(item.title);
+    return h3;
+  }
+  function picture(file, width, height, description, caption) {
+    const figure = el("figure"), img = el("img");
+    img.loading = "lazy";
+    if (width && height) { img.width = width; img.height = height; }
+    img.alt = clean(description);
+    img.src = clean(file);
+    figure.append(img);
+    if (clean(caption)) figure.append(el("figcaption", "note", clean(caption)));
+    return figure;
+  }
+
   /* Content */
   const name = clean(site.name);
   const h1 = $("name");
@@ -40,6 +58,11 @@
   else { blanks += 1; h1.classList.add("blank"); }
 
   fill($("intro"), site.intro, "One sentence goes here: what you do, or what you care about.");
+
+  if (clean(site.credentials)) {
+    $("credentials").hidden = false;
+    $("credentials").textContent = clean(site.credentials);
+  }
 
   const aboutPrompts = ["Where you come from, and what got you started.", "What you like doing, and why it matters to you."];
   const about = (site.about || []).map(clean).filter(Boolean);
@@ -66,35 +89,30 @@
     if (isEmpty(w)) {
       li.append(fill(el("h3"), "", "Something you made"), fill(el("p", "text"), "", "One line on what it is and what you did."), el("p", "year note", "year"));
     } else {
-      const h3 = el("h3"), url = safeUrl(w.link);
-      const target = url ? h3.appendChild(el("a")) : h3;
-      if (url) target.href = url;
-      target.textContent = clean(w.title);
-      li.append(h3, el("p", "text", clean(w.text)), el("p", "year", clean(w.year)));
+      const image = clean(w.image);
+      if (image) {
+        li.className = "featured";
+        const words = el("div", "words");
+        words.append(titleWithLink(w), el("p", "year", clean(w.year)), el("p", "text", clean(w.text)));
+        li.append(picture(image, w.imageWidth, w.imageHeight, w.imageDescription, w.caption), words);
+      } else {
+        li.append(titleWithLink(w), el("p", "text", clean(w.text)), el("p", "year", clean(w.year)));
+      }
     }
     $("work-list").append(li);
-  });
-
-  const photos = (site.photos || []).filter((p) => clean(p.file));
-  $("photos").hidden = !photos.length;
-  photos.forEach((p) => {
-    const figure = el("figure"), img = el("img");
-    img.src = clean(p.file);
-    img.alt = clean(p.description);
-    img.loading = "lazy";
-    img.width = 800;
-    img.height = 1000;
-    figure.append(img, el("figcaption", "note", clean(p.caption)));
-    $("photos").append(figure);
   });
 
   const awards = (site.recognition || []).filter((a) => clean(a.title));
   $("recognition").hidden = !awards.length;
   awards.forEach((a) => {
     const li = el("li");
-    li.append(el("span", "", clean(a.title)), el("span", "year", clean(a.year)));
+    li.append(titleWithLink(a), el("p", "text", clean(a.text)), el("p", "year", clean(a.year)));
     $("award-list").append(li);
   });
+
+  const certificates = (site.certificates || []).filter((c) => clean(c.file));
+  $("certificates").hidden = !certificates.length;
+  certificates.forEach((c) => $("certificates").append(picture(c.file, c.width, c.height, c.description, c.caption)));
 
   $("now-text").append(fill(el("p"), site.now, "What you are busy with this month."));
 
